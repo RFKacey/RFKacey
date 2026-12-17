@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-dark: #0a0a1a;
+  --color-brand-darker: #050510;
+  --color-brand-accent: #c9a84c;
+  --color-brand-accent-hover: #d4b85e;
+  --color-brand-light: #f5f5f5;
+  --color-brand-muted: #a0a0b0;
+  --color-brand-border: rgba(255, 255, 255, 0.1);
+
+  --font-heading: 'Playfair Display Variable', 'Playfair Display', serif;
+  --font-body: 'Inter Variable', 'Inter', sans-serif;
+}
+
+body {
+  background-color: var(--color-brand-dark);
+  color: var(--color-brand-light);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
