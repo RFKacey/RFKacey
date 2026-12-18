@@ -14,6 +14,7 @@ Genre: [your genre]. Audience: book readers, not developers.
 - Blog post body styling: `@tailwindcss/typography` (`prose` classes), enabled with `@plugin` in `global.css`
 - Fonts: self-hosted via `@fontsource-variable/inter` and `@fontsource-variable/playfair-display` (no Google Fonts links)
 - Sitemap: `@astrojs/sitemap` in `integrations` generates `sitemap-index.xml` at build time (filters out `/comments-admin/`). `public/robots.txt` links to it
+- RSS: `@astrojs/rss` endpoint at `src/pages/rss.xml.ts` generates `/rss.xml` (non-draft blog posts, newest first). `BaseLayout.astro` adds the autodiscovery `<link rel="alternate">`
 - Deployment: Cloudflare Pages (static export)
 - Build command: `npm run build`
 - Output dir: `dist/`
