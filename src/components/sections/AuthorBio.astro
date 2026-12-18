@@ -1,0 +1,29 @@
+---
+import { siteConfig } from '../../config/navigation.ts';
+import Button from '../ui/Button.astro';
+
+const { author } = siteConfig;
+---
+
+<section class="bg-gradient-to-b from-brand-dark to-brand-darker">
+  <div class="mx-auto flex max-w-4xl flex-col items-center gap-12 px-6 py-24 text-center md:flex-row md:text-left">
+    <img
+      src={author.image}
+      alt={`Portrait of ${author.name}`}
+      width="256"
+      height="256"
+      loading="lazy"
+      decoding="async"
+      class="h-64 w-64 shrink-0 rounded-full object-cover shadow-2xl"
+    />
+    <div>
+      <h2 class="font-heading text-3xl text-brand-accent">About the Author</h2>
+      <p class="mt-4 leading-relaxed text-brand-light/80">{author.bio}</p>
+      <div class="mt-8">
+        <Button href="/about" variant="outline">
+          Read More
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>

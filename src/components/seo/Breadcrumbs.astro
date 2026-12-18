@@ -1,0 +1,52 @@
+---
+import { siteConfig } from '../../config/navigation.ts';
+
+interface BreadcrumbItem {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** Trail after Home; the last item is the current page. Home is added automatically. */
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+
+const trail: BreadcrumbItem[] =
+  items[0]?.href === '/' ? items : [{ label: 'Home', href: '/' }, ...items];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.label,
+    item: new URL(item.href, siteConfig.url).href,
+  })),
+};
+// Escape "<" so labels containing "</script>" can't break out of the tag.
+const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<nav aria-label="Breadcrumb" class="text-sm text-brand-muted">
+  <ol class="flex flex-wrap items-center gap-2">
+    {trail.map((item, index) => {
+      const isCurrent = index === trail.length - 1;
+      return (
+        <li class="flex items-center gap-2">
+          {index > 0 && <span aria-hidden="true">›</span>}
+          {isCurrent ? (
+            <span aria-current="page">{item.label}</span>
+          ) : (
+            <a href={item.href} class="text-brand-muted transition-colors hover:text-brand-accent">
+              {item.label}
+            </a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={json} />

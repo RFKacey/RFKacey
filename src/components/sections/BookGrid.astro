@@ -1,0 +1,29 @@
+---
+import BookCard from './BookCard.astro';
+
+interface Book {
+  title: string;
+  cover: string;
+  slug: string;
+  isNew?: boolean;
+}
+
+interface Props {
+  books: Book[];
+}
+
+const { books } = Astro.props;
+---
+
+<section class="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+  <h2 class="mb-16 text-center font-heading text-4xl text-brand-accent md:text-5xl">
+    Latest Books
+  </h2>
+  <ul class="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-4">
+    {books.map((book) => (
+      <li>
+        <BookCard title={book.title} cover={book.cover} slug={book.slug} isNew={book.isNew} />
+      </li>
+    ))}
+  </ul>
+</section>

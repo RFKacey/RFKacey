@@ -11,6 +11,7 @@ Genre: [your genre]. Audience: book readers, not developers.
 - Astro 5+, static output only (no SSR)
 - Tailwind CSS v4 via `@tailwindcss/vite` in `vite.plugins` (NOT `@astrojs/tailwind`, NOT in `integrations`)
 - React via `@astrojs/react`, for interactive islands only
+- Blog post body styling: `@tailwindcss/typography` (`prose` classes), enabled with `@plugin` in `global.css`
 - Fonts: self-hosted via `@fontsource-variable/inter` and `@fontsource-variable/playfair-display` (no Google Fonts links)
 - Deployment: Cloudflare Pages (static export)
 - Build command: `npm run build`
@@ -20,13 +21,17 @@ Genre: [your genre]. Audience: book readers, not developers.
 ## Comments
 
 - Self-hosted comments stored in Cloudflare D1
-- `Comments.astro` renders the comment list and form on blog posts
+- `src/components/blog/Comments.astro` renders the comment list and form on blog posts (loads `GET /api/comments?post=<slug>`, submits `POST /api/comments` as JSON; renders comment text with `textContent`, never `innerHTML`)
 - `Comments.astro` uses an inline `<script>`, NOT React. No `client:` directive is needed or allowed
 - `/functions` (project root) contains Cloudflare Pages Functions that read and write comments in D1
 - `/functions` must NOT be moved to `src/pages/api/`. The site has no SSR adapter, so Astro API routes would not run on Cloudflare Pages
 - No reader accounts. Readers comment without signing up or logging in
 - Spam protection: honeypot field + submission timing check + rate limit
-- Moderation admin page: `/comments-admin/`
+- Moderation admin page: `/comments-admin/` (`src/pages/comments-admin.astro`): standalone, no BaseLayout, no JSON-LD, `noindex` meta, and disallowed in `public/robots.txt`. It is the only page exempt from the JSON-LD rule
+- Endpoints: `functions/api/comments.js` (public GET/POST), `functions/api/admin/login.js` (POST), `functions/api/admin/comments.js` (GET/PUT/DELETE, requires the `admin_session` cookie)
+- Schema: `schema.sql` (table `comments`; `ip_hash` stores a salted SHA-256 of the IP for rate limiting, never the raw IP)
+- Environment (set as Cloudflare Pages secrets, or in `.dev.vars` locally — never commit them): `ADMIN_TOKEN` (required for admin), `IP_SALT` (recommended), `ALLOWED_ORIGINS` (optional, comma-separated extra CORS origins)
+- `email` and `ip_hash` must never be returned by the public GET endpoint
 
 ## Commands
 
@@ -65,11 +70,9 @@ Genre: [your genre]. Audience: book readers, not developers.
 
 ## Layouts
 
-Planned (not yet created; the current starter layout is `src/layouts/Layout.astro`):
-
-- BaseLayout.astro — wraps every page (imports global.css, sets meta)
-- BlogLayout.astro — for blog posts (adds author box, date, comments, schema)
-- BookLayout.astro — for individual book pages (cover image, buy links, schema)
+- BaseLayout.astro — wraps every page (imports fonts + global.css, sets meta and og: tags). Props: `title`, `description`, `image` (all optional, default from `siteConfig`). Inject JSON-LD with `slot="head"`
+- BlogLayout.astro — for blog posts. Takes the blog frontmatter as props; adds BlogPosting (+ FAQPage) schema, breadcrumbs, date/author meta, `prose` body, tags, FAQ section, and comments. Pass `headings` from `render(post)` to add a sticky desktop table of contents (shown only with 3+ H2/H3 headings)
+- BookLayout.astro — for individual book pages. Takes the book frontmatter as props; adds Book schema, breadcrumbs, cover (+ NEW RELEASE badge), series/date/ISBN, buy-link buttons (open in a new tab), and a `prose` body
 
 ## Hard Rules
 

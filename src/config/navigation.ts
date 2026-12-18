@@ -15,14 +15,16 @@ export const navItems: NavItem[] = [
 
 // Placeholder values -- replace with real details before launch.
 export const siteConfig = {
-  name: 'RFKacey',
-  title: 'RFKacey | Author',
-  description: 'The official website of author RFKacey.',
+  name: 'R.F. Kacey',
+  title: 'R.F. Kacey | Author',
+  description: 'The official website of author R.F. Kacey.',
+  tagline: 'Mystery, suspense, and psychological thrillers from the pen of R.F. Kacey.',
   url: 'https://www.rfkacey.com',
+  ogImage: '/images/og-default.jpg',
   author: {
-    name: 'RFKacey',
-    bio: 'RFKacey is writer of mystery, suspense, and psychological thriller stories featuring Detective Reed Kuiper.',
-    image: '/images/author.jpg',
+    name: 'R.F. Kacey',
+    bio: 'R.F. Kacey is a writer of mystery, suspense, and psychological thriller stories featuring Detective Reed Kuiper.',
+    image: '/images/author-photo.jpg',
   },
   social: {
     blusky: 'https://bsky.app/profile/rfkacey.bsky.social',

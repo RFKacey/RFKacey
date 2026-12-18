@@ -1,0 +1,17 @@
+---
+import PostCard, { type Props as PostCardProps } from './PostCard.astro';
+
+interface Props {
+  posts: PostCardProps[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+  {posts.map((post) => (
+    <li>
+      <PostCard {...post} />
+    </li>
+  ))}
+</ul>

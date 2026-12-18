@@ -1,0 +1,30 @@
+<section class="border-y border-brand-accent/20 bg-brand-accent/10">
+  <div class="mx-auto max-w-2xl px-6 py-20 text-center">
+    <h2 class="text-center font-heading text-3xl text-brand-accent">Never Miss a Release</h2>
+    <p class="mt-4 text-center text-brand-muted">
+      Get notified about new books, events, and exclusive content.
+    </p>
+
+    {/* Replace with your newsletter service endpoint (Mailchimp, ConvertKit, Buttondown, etc.) */}
+    <form action="#" method="post" class="mt-8 flex flex-col gap-3 md:flex-row md:gap-0">
+      <label for="newsletter-email" class="sr-only">
+        Email address
+      </label>
+      <input
+        id="newsletter-email"
+        type="email"
+        name="email"
+        required
+        autocomplete="email"
+        placeholder="Your email address"
+        class="w-full rounded-lg border border-brand-border bg-brand-darker px-4 py-3 text-brand-light placeholder:text-brand-muted focus:border-brand-accent focus:outline-none md:rounded-l-lg md:rounded-r-none"
+      />
+      <button
+        type="submit"
+        class="shrink-0 rounded-lg bg-brand-accent px-6 py-3 text-sm font-semibold tracking-widest text-brand-dark uppercase transition-all duration-300 hover:bg-brand-accent-hover md:rounded-l-none md:rounded-r-lg"
+      >
+        Subscribe
+      </button>
+    </form>
+  </div>
+</section>

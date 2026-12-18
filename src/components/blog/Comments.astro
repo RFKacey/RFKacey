@@ -1,0 +1,244 @@
+---
+interface Props {
+  /** Slug of the blog post the comments belong to. */
+  post: string;
+}
+
+const { post } = Astro.props;
+
+const fieldClasses =
+  'w-full rounded-lg border border-brand-border bg-brand-darker px-4 py-3 text-brand-light focus:border-brand-accent focus:outline-none';
+---
+
+<section id="comments" data-post={post} class="mt-16 border-t border-brand-border pt-12">
+  <h2 class="mb-8 font-heading text-2xl text-brand-accent">Comments</h2>
+
+  <div id="comments-list" class="space-y-4" aria-live="polite">
+    <p class="text-sm text-brand-muted">Loading comments…</p>
+  </div>
+
+  <form id="comment-form" class="mt-12 space-y-4" novalidate>
+    <h3 class="font-heading text-xl text-brand-light">Leave a comment</h3>
+
+    <input type="hidden" name="post" value={post} />
+
+    <!-- Honeypot: hidden from people, but spam bots fill it in. -->
+    <div style="display:none" aria-hidden="true">
+      <label for="comment-website">Website</label>
+      <input id="comment-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div>
+      <label for="comment-author" class="mb-1 block text-sm text-brand-light">
+        Name
+      </label>
+      <input
+        id="comment-author"
+        type="text"
+        name="author"
+        required
+        maxlength="100"
+        autocomplete="name"
+        class={fieldClasses}
+      />
+    </div>
+
+    <div>
+      <label for="comment-email" class="mb-1 block text-sm text-brand-light">
+        Email
+      </label>
+      <input
+        id="comment-email"
+        type="email"
+        name="email"
+        maxlength="254"
+        autocomplete="email"
+        aria-describedby="comment-email-note"
+        class={fieldClasses}
+      />
+      <p id="comment-email-note" class="mt-1 text-xs text-brand-muted">
+        Optional — only used for reply notifications, never displayed
+      </p>
+    </div>
+
+    <div>
+      <label for="comment-body" class="mb-1 block text-sm text-brand-light">
+        Comment
+      </label>
+      <textarea
+        id="comment-body"
+        name="body"
+        required
+        maxlength="5000"
+        class:list={[fieldClasses, 'min-h-[120px]']}
+      ></textarea>
+    </div>
+
+    <button
+      type="submit"
+      class="rounded-lg bg-brand-accent px-6 py-3 font-semibold text-brand-dark transition-colors hover:bg-brand-accent-hover disabled:opacity-60"
+    >
+      Post Comment
+    </button>
+
+    <p id="comment-status" class="text-sm" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<script>
+  interface Comment {
+    id: number;
+    parent_id: number | null;
+    author: string;
+    body: string;
+    created_at: string;
+  }
+
+  const MIN_FILL_TIME_MS = 3000;
+  const loadedAt = Date.now();
+
+  const section = document.getElementById('comments');
+  const list = document.getElementById('comments-list');
+  const form = document.getElementById('comment-form') as HTMLFormElement | null;
+  const status = document.getElementById('comment-status');
+
+  // D1 stores created_at as UTC "YYYY-MM-DD HH:MM:SS".
+  function formatDate(value: string): string {
+    const date = new Date(value.includes('T') ? value : `${value.replace(' ', 'T')}Z`);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  // Build with textContent (never innerHTML) so comment text can't inject HTML.
+  function renderComment(comment: Comment, isReply: boolean): HTMLElement {
+    const article = document.createElement('article');
+    article.className = 'rounded-lg border border-brand-border bg-brand-darker/50 p-4';
+    if (isReply) article.classList.add('ml-8');
+
+    const header = document.createElement('div');
+    header.className = 'flex flex-wrap items-baseline gap-x-3';
+
+    const author = document.createElement('span');
+    author.className = 'font-semibold text-brand-light';
+    author.textContent = comment.author;
+
+    const date = document.createElement('time');
+    date.className = 'text-xs text-brand-muted';
+    date.dateTime = comment.created_at;
+    date.textContent = formatDate(comment.created_at);
+
+    const body = document.createElement('p');
+    body.className = 'mt-2 whitespace-pre-line text-brand-light/80';
+    body.textContent = comment.body;
+
+    header.append(author, date);
+    article.append(header, body);
+    return article;
+  }
+
+  function renderComments(comments: Comment[]) {
+    if (!list) return;
+    list.replaceChildren();
+
+    if (comments.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'text-sm text-brand-muted';
+      empty.textContent = 'No comments yet. Be the first to share your thoughts!';
+      list.append(empty);
+      return;
+    }
+
+    const byOldest = [...comments].sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const topLevelIds = new Set(byOldest.filter((c) => c.parent_id === null).map((c) => c.id));
+
+    for (const comment of byOldest) {
+      // Replies whose parent isn't shown are displayed as top-level comments.
+      if (comment.parent_id !== null && topLevelIds.has(comment.parent_id)) continue;
+      list.append(renderComment(comment, false));
+      for (const reply of byOldest.filter((c) => c.parent_id === comment.id)) {
+        list.append(renderComment(reply, true));
+      }
+    }
+  }
+
+  async function loadComments(post: string) {
+    try {
+      const response = await fetch(`/api/comments?post=${encodeURIComponent(post)}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      renderComments(Array.isArray(data) ? data : (data.comments ?? []));
+    } catch {
+      if (!list) return;
+      const error = document.createElement('p');
+      error.className = 'text-sm text-brand-muted';
+      error.textContent = 'Comments could not be loaded right now. Please try again later.';
+      list.replaceChildren(error);
+    }
+  }
+
+  function showStatus(message: string, isError: boolean) {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle('text-red-400', isError);
+    status.classList.toggle('text-brand-accent', !isError);
+  }
+
+  const post = section?.dataset.post;
+  if (post) loadComments(post);
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const successMessage = 'Thank you! Your comment has been submitted for review.';
+
+    // Honeypot filled: almost certainly a bot. Pretend it worked and send nothing.
+    if (data.website) {
+      form.reset();
+      showStatus(successMessage, false);
+      return;
+    }
+
+    if (Date.now() - loadedAt < MIN_FILL_TIME_MS) {
+      showStatus('Please take a moment before submitting your comment.', true);
+      return;
+    }
+
+    if (!form.reportValidity()) return;
+
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (button) button.disabled = true;
+    showStatus('Submitting…', false);
+
+    try {
+      const response = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          post: data.post,
+          author: data.author.trim(),
+          email: data.email.trim() || null,
+          body: data.body.trim(),
+          website: data.website,
+          elapsed: Date.now() - loadedAt,
+        }),
+      });
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error ?? 'Something went wrong. Please try again.');
+      }
+
+      form.reset();
+      showStatus(successMessage, false);
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message !== 'Failed to fetch'
+          ? error.message
+          : 'Your comment could not be sent. Please check your connection and try again.';
+      showStatus(message, true);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+</script>

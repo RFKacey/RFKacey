@@ -1,0 +1,106 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SchemaMarkup from '../components/seo/SchemaMarkup.astro';
+import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
+import Button from '../components/ui/Button.astro';
+import Badge from '../components/ui/Badge.astro';
+
+interface Props {
+  title: string;
+  cover: string;
+  publishDate: Date;
+  description: string;
+  isbn?: string;
+  buyLinks?: { store: string; url: string }[];
+  isNew?: boolean;
+  series?: string;
+  seriesOrder?: number;
+}
+
+const {
+  title,
+  cover,
+  publishDate,
+  description,
+  isbn,
+  buyLinks = [],
+  isNew = false,
+  series,
+  seriesOrder,
+} = Astro.props;
+
+// Frontmatter dates are parsed as UTC midnight; format in UTC to avoid showing the previous day.
+const formattedDate = publishDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const seriesLabel =
+  series && (seriesOrder ? `Book ${seriesOrder} of the ${series} series` : series);
+---
+
+<BaseLayout title={title} description={description} image={cover}>
+  <SchemaMarkup
+    slot="head"
+    type="book"
+    data={{ title, description, image: cover, isbn, datePublished: publishDate }}
+  />
+
+  <div class="mx-auto max-w-6xl px-6 py-24">
+    <div class="mb-8">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Books', href: '/books' },
+          { label: title, href: Astro.url.pathname },
+        ]}
+      />
+    </div>
+
+    <div class="flex flex-col gap-12 md:flex-row">
+      <div class="md:w-1/3">
+        {isNew && (
+          <div class="mb-4">
+            <Badge text="NEW RELEASE" />
+          </div>
+        )}
+        <img
+          src={cover}
+          alt={`Cover of ${title}`}
+          width="400"
+          height="600"
+          fetchpriority="high"
+          class="w-full rounded-lg shadow-2xl"
+        />
+      </div>
+
+      <div class="md:w-2/3">
+        <h1 class="font-heading text-4xl text-brand-light">{title}</h1>
+        {seriesLabel && <p class="mt-2 text-brand-muted">{seriesLabel}</p>}
+        <p class="mt-4 text-brand-light/80">
+          Published <time datetime={publishDate.toISOString()}>{formattedDate}</time>
+        </p>
+        {isbn && <p class="mt-1 text-sm text-brand-muted">ISBN: {isbn}</p>}
+        <p class="mt-6 text-lg leading-relaxed text-brand-light/80">{description}</p>
+
+        {buyLinks.length > 0 && (
+          <div class="mt-8 flex flex-wrap gap-4">
+            {buyLinks.map((link) => (
+              <Button href={link.url} variant="outline" target="_blank" rel="noopener noreferrer">
+                {link.store}
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {Astro.slots.has('default') && (
+      <div class="prose mt-16 max-w-none prose-invert prose-a:text-brand-accent">
+        <slot />
+      </div>
+    )}
+  </div>
+</BaseLayout>

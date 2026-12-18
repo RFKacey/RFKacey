@@ -1,0 +1,23 @@
+---
+interface Props {
+  tag: string;
+  /** Usually `/blog/tags/${tag}`. Omit to render a non-link <span>. */
+  href?: string;
+}
+
+const { tag, href } = Astro.props;
+
+const baseClasses =
+  'inline-block rounded-full border border-brand-border px-3 py-1 text-xs text-brand-muted';
+---
+
+{href ? (
+  <a
+    href={href}
+    class:list={[baseClasses, 'transition hover:border-brand-accent hover:text-brand-accent']}
+  >
+    {tag}
+  </a>
+) : (
+  <span class={baseClasses}>{tag}</span>
+)}

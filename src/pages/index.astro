@@ -1,11 +1,39 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SchemaMarkup from '../components/seo/SchemaMarkup.astro';
+import Hero from '../components/sections/Hero.astro';
+import BookGrid from '../components/sections/BookGrid.astro';
+import AuthorBio from '../components/sections/AuthorBio.astro';
+import NewsletterSignup from '../components/sections/NewsletterSignup.astro';
+import { siteConfig } from '../config/navigation.ts';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// The books schema has no `draft` field yet; this keeps drafts out if one is added later.
+const books = (await getCollection('books', ({ data }) => !(data as { draft?: boolean }).draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((book) => ({
+    title: book.data.title,
+    cover: book.data.cover,
+    slug: book.id,
+    isNew: book.data.isNew,
+  }));
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout title={siteConfig.title} description={siteConfig.description}>
+  <SchemaMarkup
+    slot="head"
+    type="website"
+    data={{ title: siteConfig.name, url: siteConfig.url, description: siteConfig.description }}
+  />
+
+  <Hero
+    title={siteConfig.name}
+    subtitle={siteConfig.description}
+    backgroundImage="/images/hero/main-hero.jpg"
+    ctaText="Explore My Books"
+    ctaHref="/books"
+  />
+  <BookGrid books={books} />
+  <AuthorBio />
+  <NewsletterSignup />
+</BaseLayout>

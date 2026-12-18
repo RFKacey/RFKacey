@@ -1,0 +1,54 @@
+---
+import Button from '../ui/Button.astro';
+
+interface Props {
+  title: string;
+  subtitle: string;
+  backgroundImage: string;
+  ctaText?: string;
+  ctaHref?: string;
+}
+
+const { title, subtitle, backgroundImage, ctaText, ctaHref } = Astro.props;
+// Height subtracts the 4rem sticky header so the scroll indicator stays above the fold.
+---
+
+<section
+  class="relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden bg-cover bg-center"
+  style={`background-image: url('${backgroundImage}')`}
+>
+  <div class="absolute inset-0 bg-black/60" aria-hidden="true"></div>
+  <div
+    class="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-brand-dark"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 px-4 py-24 text-center sm:px-6 lg:px-8">
+    <h1 class="font-heading text-5xl font-black tracking-tight text-white md:text-7xl">{title}</h1>
+    <p class="mx-auto mt-6 max-w-2xl text-xl text-white/80 md:text-2xl">{subtitle}</p>
+    {ctaText && ctaHref && (
+      <div class="mt-10">
+        <Button href={ctaHref} size="lg">
+          {ctaText}
+        </Button>
+      </div>
+    )}
+  </div>
+
+  <div
+    class="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-white/60 motion-safe:animate-bounce"
+    aria-hidden="true"
+  >
+    <svg
+      class="h-8 w-8"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M6 9l6 6 6-6"></path>
+    </svg>
+  </div>
+</section>

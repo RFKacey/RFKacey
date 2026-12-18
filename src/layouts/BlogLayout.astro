@@ -1,0 +1,130 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SchemaMarkup from '../components/seo/SchemaMarkup.astro';
+import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
+import FAQSection from '../components/seo/FAQSection.astro';
+import Comments from '../components/blog/Comments.astro';
+import Tag from '../components/ui/Tag.astro';
+import TableOfContents from '../components/blog/TableOfContents.astro';
+import { siteConfig } from '../config/navigation.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  updated?: Date;
+  author?: string;
+  image?: string;
+  imageAlt?: string;
+  tags?: string[];
+  faqs?: { question: string; answer: string }[];
+  /** Markdown headings from `render(post)`; adds a desktop table of contents when there are 3+ H2/H3s. */
+  headings?: { depth: number; slug: string; text: string }[];
+}
+
+const {
+  title,
+  description,
+  date,
+  updated,
+  author = siteConfig.author.name,
+  image,
+  imageAlt,
+  tags = [],
+  faqs = [],
+  headings = [],
+} = Astro.props;
+
+// Same rule TableOfContents uses, so the sidebar column only exists when there is a TOC to show.
+const showToc = headings.filter((h) => h.depth === 2 || h.depth === 3).length >= 3;
+
+const slug = Astro.params.slug ?? Astro.url.pathname.split('/').filter(Boolean).pop() ?? '';
+
+// Frontmatter dates are parsed as UTC midnight; format in UTC to avoid showing the previous day.
+const formatDate = (value: Date) =>
+  value.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<BaseLayout title={title} description={description} image={image}>
+  <SchemaMarkup
+    slot="head"
+    type="blogPosting"
+    data={{
+      title,
+      description,
+      image,
+      datePublished: date,
+      dateModified: updated,
+      faqs: faqs.length > 0 ? faqs : undefined,
+    }}
+  />
+
+  <div
+    class:list={[
+      'mx-auto px-6 py-24',
+      showToc ? 'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12' : 'max-w-3xl',
+    ]}
+  >
+    <article class:list={{ 'max-w-3xl min-w-0': showToc }}>
+      <div class="mb-8">
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Blog', href: '/blog' },
+            { label: title, href: Astro.url.pathname },
+          ]}
+        />
+      </div>
+
+      <header class="mb-8">
+        <h1 class="mb-4 font-heading text-4xl text-brand-light md:text-5xl">{title}</h1>
+        <p class="text-sm text-brand-muted">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          {updated && (
+            <>
+              {' '}
+              · Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+            </>
+          )}{' '}
+          · By {author}
+        </p>
+      </header>
+
+      {image && <img src={image} alt={imageAlt ?? title} class="mb-8 w-full rounded-lg" />}
+
+      <div class="prose prose-lg max-w-none prose-invert prose-a:text-brand-accent">
+        <slot />
+      </div>
+
+      {tags.length > 0 && (
+        <ul class="mt-12 flex flex-wrap gap-2" aria-label="Tags">
+          {tags.map((tag) => (
+            <li>
+              <Tag tag={tag} href={`/blog/tags/${tag}`} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {faqs.length > 0 && (
+        <div class="mt-16">
+          <h2 class="mb-8 font-heading text-3xl text-brand-light">Frequently Asked Questions</h2>
+          <FAQSection faqs={faqs} />
+        </div>
+      )}
+
+      <Comments post={slug} />
+    </article>
+
+    {showToc && (
+      <aside>
+        <TableOfContents headings={headings} />
+      </aside>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,135 @@
+---
+import { siteConfig } from '../../config/navigation.ts';
+
+interface Faq {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  type: 'website' | 'blogPosting' | 'book' | 'person' | 'event';
+  data?: {
+    title?: string;
+    description?: string;
+    image?: string;
+    url?: string;
+    datePublished?: Date | string;
+    dateModified?: Date | string;
+    isbn?: string;
+    startDate?: Date | string;
+    endDate?: Date | string;
+    location?: string | { name: string; address?: string };
+    faqs?: Faq[];
+  };
+}
+
+const { type, data = {} } = Astro.props;
+
+const siteUrl = siteConfig.url;
+const absoluteUrl = (path: string) => new URL(path, siteUrl).href;
+// Strings pass through unchanged so event times keep their timezone offset.
+const toIsoDate = (value?: Date | string) => (value instanceof Date ? value.toISOString() : value);
+
+const pageUrl = data.url ? absoluteUrl(data.url) : absoluteUrl(Astro.url.pathname);
+const image = data.image ? absoluteUrl(data.image) : undefined;
+
+// Stable @id so every page describes the same author entity.
+const personId = `${siteUrl}/#author`;
+const authorRef = { '@type': 'Person', '@id': personId, name: siteConfig.author.name };
+
+const person = {
+  '@type': 'Person',
+  '@id': personId,
+  name: siteConfig.author.name,
+  url: siteUrl,
+  image: absoluteUrl(siteConfig.author.image),
+  jobTitle: 'Author',
+  description: siteConfig.author.bio,
+  sameAs: Object.values(siteConfig.social),
+};
+
+const graph: Record<string, unknown>[] = [person];
+
+switch (type) {
+  case 'website':
+    graph.push({
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      name: data.title ?? siteConfig.name,
+      url: siteUrl,
+      description: data.description ?? siteConfig.description,
+      author: authorRef,
+    });
+    break;
+  case 'blogPosting': {
+    const datePublished = toIsoDate(data.datePublished);
+    graph.push({
+      '@type': 'BlogPosting',
+      headline: data.title,
+      description: data.description,
+      image,
+      url: pageUrl,
+      mainEntityOfPage: pageUrl,
+      datePublished,
+      dateModified: toIsoDate(data.dateModified) ?? datePublished,
+      author: authorRef,
+    });
+    break;
+  }
+  case 'book':
+    graph.push({
+      '@type': 'Book',
+      name: data.title,
+      description: data.description,
+      image,
+      url: pageUrl,
+      isbn: data.isbn,
+      datePublished: toIsoDate(data.datePublished),
+      author: authorRef,
+    });
+    break;
+  case 'person':
+    // The full Person node is already in the graph; link it to this page.
+    graph.push({
+      '@type': 'ProfilePage',
+      url: pageUrl,
+      mainEntity: { '@id': personId },
+    });
+    break;
+  case 'event':
+    graph.push({
+      '@type': 'Event',
+      name: data.title,
+      description: data.description,
+      image,
+      url: pageUrl,
+      startDate: toIsoDate(data.startDate),
+      endDate: toIsoDate(data.endDate),
+      location:
+        typeof data.location === 'string'
+          ? { '@type': 'Place', name: data.location }
+          : data.location && { '@type': 'Place', ...data.location },
+      performer: authorRef,
+    });
+    break;
+  default:
+    throw new Error(`SchemaMarkup: unknown type "${type}"`);
+}
+
+if (data.faqs?.length) {
+  graph.push({
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  });
+}
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
+// Escape "<" so content containing "</script>" can't break out of the tag.
+const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} />

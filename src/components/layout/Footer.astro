@@ -1,0 +1,66 @@
+---
+import { navItems, siteConfig } from '../../config/navigation.ts';
+
+const currentYear = new Date().getFullYear();
+
+const socialLabels: Record<keyof typeof siteConfig.social, string> = {
+  blusky: 'Bluesky',
+  substack: 'Substack',
+  amazon: 'Amazon',
+};
+
+const socialLinks = Object.entries(siteConfig.social).map(([key, url]) => ({
+  label: socialLabels[key as keyof typeof siteConfig.social],
+  url,
+}));
+---
+
+<footer class="border-t border-brand-border bg-brand-darker text-brand-muted">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-3">
+      <div>
+        <a href="/" class="font-heading text-xl tracking-wider text-brand-accent uppercase">
+          {siteConfig.author.name}
+        </a>
+        <p class="mt-3 text-sm">{siteConfig.tagline}</p>
+      </div>
+
+      <nav aria-label="Footer">
+        <h2 class="text-sm tracking-widest uppercase">Explore</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          {navItems.map((item) => (
+            <li>
+              <a href={item.href} class="transition-colors hover:text-brand-accent">
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="text-sm tracking-widest uppercase">Follow</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          {socialLinks.map((link) => (
+            <li>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-brand-accent"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 border-t border-brand-border pt-6 text-center text-xs">
+      <p>
+        &copy; {currentYear} {siteConfig.author.name}. All rights reserved.
+      </p>
+    </div>
+  </div>
+</footer>

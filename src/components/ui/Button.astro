@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
+  href: string;
+  variant?: 'primary' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { href, variant = 'primary', size = 'md', ...attrs } = Astro.props;
+
+const variantClasses = {
+  primary: 'bg-brand-accent text-brand-dark font-semibold hover:bg-brand-accent-hover',
+  outline:
+    'border-2 border-brand-accent text-brand-accent hover:bg-brand-accent hover:text-brand-dark',
+};
+
+const sizeClasses = {
+  sm: 'px-4 py-2 text-xs',
+  md: 'px-6 py-3 text-sm',
+  lg: 'px-8 py-4 text-base',
+};
+---
+
+<a
+  href={href}
+  {...attrs}
+  class:list={[
+    'inline-block text-center tracking-widest uppercase transition-all duration-300',
+    variantClasses[variant],
+    sizeClasses[size],
+  ]}
+>
+  <slot />
+</a>

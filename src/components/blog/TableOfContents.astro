@@ -1,0 +1,36 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+// Only H2/H3 belong in the TOC; deeper headings would make it noisy.
+// Sticky only works when the parent is taller than the TOC (e.g. a full-height grid column).
+const items = Astro.props.headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{items.length >= 3 && (
+  <div class="sticky top-24 hidden lg:block">
+    <nav aria-label="Table of Contents">
+      {/* A <p>, not a heading, so it doesn't compete with the post's question-phrased headings. */}
+      <p class="mb-4 font-heading text-lg text-brand-accent">In This Post</p>
+      <ul class="space-y-2">
+        {items.map((heading) => (
+          <li class:list={{ 'pl-4': heading.depth === 3 }}>
+            <a
+              href={`#${heading.slug}`}
+              class="text-sm text-brand-muted transition hover:text-brand-accent"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+)}

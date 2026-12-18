@@ -1,0 +1,241 @@
+---
+// This page is excluded from search engines via robots.txt
+// Standalone moderation tool (no BaseLayout). Auth and data come from /functions/api/admin/*.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/playfair-display';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Comments Admin</title>
+  </head>
+  <body class="min-h-screen bg-brand-dark font-body text-brand-light">
+    <main class="mx-auto max-w-4xl px-6 py-12">
+      <h1 class="mb-8 text-3xl text-brand-accent">Comments Admin</h1>
+
+      <form id="login-form" class="hidden max-w-sm space-y-4">
+        <label for="admin-token" class="block text-sm">
+          Admin password
+        </label>
+        <input
+          id="admin-token"
+          type="password"
+          name="token"
+          required
+          autocomplete="current-password"
+          class="w-full rounded-lg border border-brand-border bg-brand-darker px-4 py-3 text-brand-light focus:border-brand-accent focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="rounded-lg bg-brand-accent px-6 py-3 font-semibold text-brand-dark transition-colors hover:bg-brand-accent-hover disabled:opacity-60"
+        >
+          Log in
+        </button>
+      </form>
+
+      <section id="admin-panel" class="hidden">
+        <p id="admin-summary" class="mb-6 text-sm text-brand-muted"></p>
+        <div id="admin-list" class="space-y-4"></div>
+      </section>
+
+      <p id="admin-status" class="mt-6 text-sm" role="status" aria-live="polite">
+        Loading…
+      </p>
+    </main>
+
+    <script>
+      interface AdminComment {
+        id: number;
+        post: string;
+        parent_id: number | null;
+        author: string;
+        email: string | null;
+        body: string;
+        approved: number;
+        created_at: string;
+      }
+
+      const API = '/api/admin/comments';
+      const loginForm = document.getElementById('login-form') as HTMLFormElement;
+      const panel = document.getElementById('admin-panel') as HTMLElement;
+      const list = document.getElementById('admin-list') as HTMLElement;
+      const summary = document.getElementById('admin-summary') as HTMLElement;
+      const status = document.getElementById('admin-status') as HTMLElement;
+
+      function showStatus(message: string, isError = false) {
+        status.textContent = message;
+        status.classList.toggle('text-red-400', isError);
+        status.classList.toggle('text-brand-muted', !isError);
+      }
+
+      function showLogin(message = '') {
+        panel.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        showStatus(message, Boolean(message));
+        loginForm.querySelector('input')?.focus();
+      }
+
+      // D1 stores created_at as UTC "YYYY-MM-DD HH:MM:SS".
+      function formatDate(value: string) {
+        const date = new Date(`${value.replace(' ', 'T')}Z`);
+        return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+      }
+
+      function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) {
+        const node = document.createElement(tag);
+        node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      // All comment text is set with textContent, never innerHTML.
+      function renderComment(comment: AdminComment) {
+        const isApproved = comment.approved === 1;
+        const card = el('article', 'rounded-lg border border-brand-border bg-brand-darker/50 p-4');
+
+        const meta = el(
+          'div',
+          'flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-muted'
+        );
+        const postLink = el('a', 'text-brand-accent hover:underline', comment.post);
+        postLink.href = `/blog/${encodeURIComponent(comment.post)}`;
+        postLink.target = '_blank';
+        postLink.rel = 'noopener';
+        const badge = el(
+          'span',
+          `rounded-full px-2 py-0.5 font-semibold ${isApproved ? 'bg-green-900/60 text-green-300' : 'bg-yellow-900/60 text-yellow-300'}`,
+          isApproved ? 'Approved' : 'Pending'
+        );
+        meta.append(postLink, el('span', '', formatDate(comment.created_at)), badge);
+        if (comment.parent_id !== null)
+          meta.append(el('span', '', `Reply to #${comment.parent_id}`));
+
+        const author = el('p', 'mt-2 font-semibold text-brand-light', comment.author);
+        if (comment.email)
+          author.append(el('span', 'ml-2 text-xs font-normal text-brand-muted', comment.email));
+
+        const body = el(
+          'p',
+          'mt-1 line-clamp-3 whitespace-pre-line text-sm text-brand-light/80',
+          comment.body
+        );
+        body.title = comment.body;
+
+        const actions = el('div', 'mt-4 flex gap-3');
+        const approve = el(
+          'button',
+          `rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${isApproved ? 'bg-gray-600 hover:bg-gray-500' : 'bg-green-600 hover:bg-green-500'}`,
+          isApproved ? 'Unapprove' : 'Approve'
+        );
+        approve.type = 'button';
+        approve.addEventListener('click', () =>
+          mutate('PUT', { id: comment.id, approved: isApproved ? 0 : 1 }, [approve, remove])
+        );
+        const remove = el(
+          'button',
+          'rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-60',
+          'Delete'
+        );
+        remove.type = 'button';
+        remove.addEventListener('click', () => {
+          const replies = comment.parent_id === null ? ' Any replies will be deleted too.' : '';
+          if (confirm(`Delete this comment by ${comment.author}?${replies}`)) {
+            mutate('DELETE', { id: comment.id }, [approve, remove]);
+          }
+        });
+        actions.append(approve, remove);
+
+        card.append(meta, author, body, actions);
+        return card;
+      }
+
+      async function loadComments() {
+        showStatus('Loading…');
+        try {
+          const response = await fetch(API, { credentials: 'same-origin' });
+          if (response.status === 401) return showLogin();
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const comments: AdminComment[] = await response.json();
+
+          loginForm.classList.add('hidden');
+          panel.classList.remove('hidden');
+          const pending = comments.filter((c) => c.approved !== 1).length;
+          summary.textContent = `${comments.length} comment${comments.length === 1 ? '' : 's'} · ${pending} pending`;
+          list.replaceChildren(...comments.map(renderComment));
+          if (comments.length === 0) list.append(el('p', 'text-brand-muted', 'No comments yet.'));
+          showStatus('');
+        } catch {
+          // Keep the login form reachable even if the API is down or misconfigured.
+          if (panel.classList.contains('hidden')) showLogin();
+          showStatus('Could not load comments. Please try again.', true);
+        }
+      }
+
+      async function mutate(
+        method: 'PUT' | 'DELETE',
+        payload: object,
+        buttons: HTMLButtonElement[]
+      ) {
+        buttons.forEach((b) => (b.disabled = true));
+        try {
+          const response = await fetch(API, {
+            method,
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (response.status === 401)
+            return showLogin('Your session has expired. Please log in again.');
+          if (!response.ok) {
+            const result = await response.json().catch(() => null);
+            throw new Error(result?.error ?? `HTTP ${response.status}`);
+          }
+          await loadComments();
+        } catch (error) {
+          showStatus(
+            `Action failed: ${error instanceof Error ? error.message : 'unknown error'}`,
+            true
+          );
+          buttons.forEach((b) => (b.disabled = false));
+        }
+      }
+
+      loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const input = loginForm.querySelector('input') as HTMLInputElement;
+        const button = loginForm.querySelector('button') as HTMLButtonElement;
+        button.disabled = true;
+        showStatus('Logging in…');
+        try {
+          const response = await fetch('/api/admin/login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: input.value }),
+          });
+          if (!response.ok) {
+            showStatus(
+              response.status === 401 ? 'Incorrect password.' : 'Login failed. Please try again.',
+              true
+            );
+            return;
+          }
+          input.value = '';
+          await loadComments();
+        } catch {
+          showStatus('Login failed. Please check your connection.', true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      loadComments();
+    </script>
+  </body>
+</html>
