@@ -28,6 +28,7 @@ export const siteConfig = {
   tagline: 'Mystery, suspense, and psychological thrillers from the pen of R.F. Kacey.',
   url: 'https://www.rfkacey.com',
   ogImage: '/images/og-default.jpg',
+  heroImage: '/images/hero/main-hero.jpg',
   author: {
     name: 'R.F. Kacey',
     bio: 'R.F. Kacey is a writer of mystery, suspense, and psychological thriller stories featuring Detective Reed Kuiper.',

@@ -9,7 +9,7 @@ import AuthorBio from '../components/sections/AuthorBio.astro';
 import NewsletterSignup from '../components/sections/NewsletterSignup.astro';
 import { siteConfig } from '../config/navigation.ts';
 
-const heroImage = '/images/hero/main-hero.jpg';
+const heroImage = siteConfig.heroImage;
 
 // The books schema has no `draft` field yet; this keeps drafts out if one is added later.
 const allBooks = (

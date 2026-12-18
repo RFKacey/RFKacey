@@ -1,0 +1,27 @@
+---
+import { siteConfig } from '../../config/navigation';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  backgroundImage?: string;
+}
+
+const { title, subtitle, backgroundImage = siteConfig.heroImage } = Astro.props;
+---
+
+<section
+  class="relative overflow-hidden bg-cover bg-center px-6 py-8 md:py-10"
+  style={`background-image: url('${backgroundImage}')`}
+>
+  <div class="absolute inset-0 bg-black/60" aria-hidden="true"></div>
+  <div
+    class="absolute inset-0 bg-linear-to-b from-transparent to-brand-dark"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10">
+    <h1 class="text-center font-heading text-4xl text-brand-accent md:text-5xl">{title}</h1>
+    {subtitle && <p class="mx-auto mt-3 max-w-2xl text-center text-white/80">{subtitle}</p>}
+  </div>
+</section>

@@ -4,6 +4,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SchemaMarkup from '../../../components/seo/SchemaMarkup.astro';
 import PostList from '../../../components/blog/PostList.astro';
 import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+import PageHeader from '../../../components/sections/PageHeader.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -26,9 +27,7 @@ const description = `Blog posts tagged "${tag}".`;
 <BaseLayout title={title} description={description}>
   <SchemaMarkup slot="head" type="webPage" data={{ title, description }} />
 
-  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-8 md:py-10">
-    <h1 class="text-center font-heading text-4xl text-brand-accent">{title}</h1>
-  </section>
+  <PageHeader title={title} />
 
   <div class="mx-auto max-w-7xl px-6 pt-6">
     <Breadcrumbs
