@@ -3,20 +3,28 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SchemaMarkup from '../components/seo/SchemaMarkup.astro';
 import Hero from '../components/sections/Hero.astro';
+import FeaturedBookHero from '../components/sections/FeaturedBookHero.astro';
 import BookGrid from '../components/sections/BookGrid.astro';
 import AuthorBio from '../components/sections/AuthorBio.astro';
 import NewsletterSignup from '../components/sections/NewsletterSignup.astro';
 import { siteConfig } from '../config/navigation.ts';
 
+const heroImage = '/images/hero/main-hero.jpg';
+
 // The books schema has no `draft` field yet; this keeps drafts out if one is added later.
-const books = (await getCollection('books', ({ data }) => !(data as { draft?: boolean }).draft))
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((book) => ({
-    title: book.data.title,
-    cover: book.data.cover,
-    slug: book.id,
-    isNew: book.data.isNew,
-  }));
+const allBooks = (
+  await getCollection('books', ({ data }) => !(data as { draft?: boolean }).draft)
+).sort((a, b) => a.data.order - b.data.order);
+
+// Feature the first book marked isNew (by order), otherwise the first book by order.
+const featured = allBooks.find((book) => book.data.isNew) ?? allBooks[0];
+
+const books = allBooks.map((book) => ({
+  title: book.data.title,
+  cover: book.data.cover,
+  slug: book.id,
+  isNew: book.data.isNew,
+}));
 ---
 
 <BaseLayout title={siteConfig.title} description={siteConfig.description}>
@@ -26,13 +34,17 @@ const books = (await getCollection('books', ({ data }) => !(data as { draft?: bo
     data={{ title: siteConfig.name, url: siteConfig.url, description: siteConfig.description }}
   />
 
-  <Hero
-    title={siteConfig.name}
-    subtitle={siteConfig.description}
-    backgroundImage="/images/hero/main-hero.jpg"
-    ctaText="Explore My Books"
-    ctaHref="/books"
-  />
+  {featured ? (
+    <FeaturedBookHero book={{ ...featured.data, slug: featured.id }} backgroundImage={heroImage} />
+  ) : (
+    <Hero
+      title={siteConfig.name}
+      subtitle={siteConfig.description}
+      backgroundImage={heroImage}
+      ctaText="Explore My Books"
+      ctaHref="/books"
+    />
+  )}
   <BookGrid books={books} />
   <AuthorBio />
   <NewsletterSignup />
