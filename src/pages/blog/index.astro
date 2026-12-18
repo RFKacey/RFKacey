@@ -33,16 +33,16 @@ const description = `${subtitle} from ${siteConfig.author.name}.`;
     }}
   />
 
-  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-32 pt-40">
-    <h1 class="text-center font-heading text-5xl text-brand-accent md:text-6xl">Blog</h1>
-    <p class="mx-auto mt-4 max-w-2xl text-center text-brand-muted">{subtitle}</p>
+  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-8 md:py-10">
+    <h1 class="text-center font-heading text-4xl text-brand-accent md:text-5xl">Blog</h1>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-brand-muted">{subtitle}</p>
   </section>
 
-  <div class="mx-auto max-w-7xl px-6 pt-8">
+  <div class="mx-auto max-w-7xl px-6 pt-6">
     <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }]} />
   </div>
 
-  <div class="mx-auto max-w-7xl px-6 py-16">
+  <div class="mx-auto max-w-7xl px-6 pt-8 pb-16">
     {posts.length > 0 ? (
       <PostList
         posts={posts.map((post) => ({

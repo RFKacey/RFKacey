@@ -26,11 +26,11 @@ const description = `Blog posts tagged "${tag}".`;
 <BaseLayout title={title} description={description}>
   <SchemaMarkup slot="head" type="webPage" data={{ title, description }} />
 
-  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-32 pt-40">
+  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-8 md:py-10">
     <h1 class="text-center font-heading text-4xl text-brand-accent">{title}</h1>
   </section>
 
-  <div class="mx-auto max-w-7xl px-6 pt-8">
+  <div class="mx-auto max-w-7xl px-6 pt-6">
     <Breadcrumbs
       items={[
         { label: 'Blog', href: '/blog' },
@@ -39,7 +39,7 @@ const description = `Blog posts tagged "${tag}".`;
     />
   </div>
 
-  <div class="mx-auto max-w-7xl px-6 py-16">
+  <div class="mx-auto max-w-7xl px-6 pt-8 pb-16">
     {posts.length > 0 ? (
       <PostList
         posts={posts.map((post) => ({
