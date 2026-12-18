@@ -1,2 +1,29 @@
+# Robots.txt — controls search engine and AI crawler access
+# A crawler with its own User-agent section ignores the "*" section,
+# so every section repeats the /comments-admin/ block. Disallow comes before
+# Allow so first-match and longest-match crawlers read the rules the same way.
+
+# All crawlers, including Googlebot, Bingbot, and Applebot (Apple search)
 User-agent: *
+# Block admin pages from all crawlers
 Disallow: /comments-admin/
+Allow: /
+
+# Allow AI search crawlers (these power AI-generated answers that cite your site)
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Disallow: /comments-admin/
+Allow: /
+
+# Block AI training crawlers (optional — prevents content being used for model training)
+# This does NOT affect whether AI search engines cite you — those use the search crawlers above
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Disallow: /
+
+Sitemap: https://www.rfkacey.com/sitemap-index.xml

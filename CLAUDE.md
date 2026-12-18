@@ -13,6 +13,7 @@ Genre: [your genre]. Audience: book readers, not developers.
 - React via `@astrojs/react`, for interactive islands only
 - Blog post body styling: `@tailwindcss/typography` (`prose` classes), enabled with `@plugin` in `global.css`
 - Fonts: self-hosted via `@fontsource-variable/inter` and `@fontsource-variable/playfair-display` (no Google Fonts links)
+- Sitemap: `@astrojs/sitemap` in `integrations` generates `sitemap-index.xml` at build time (filters out `/comments-admin/`). `public/robots.txt` links to it
 - Deployment: Cloudflare Pages (static export)
 - Build command: `npm run build`
 - Output dir: `dist/`
