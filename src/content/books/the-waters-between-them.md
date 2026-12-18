@@ -1,6 +1,7 @@
 ---
-title: 'Your First Book'
+title: 'The Waters Between Them'
 cover: '/images/books/first-book.jpg'
+heroCover: '/images/books/3D-Cover1.png'
 publishDate: 2027-01-15
 isbn: '978-0-000000-00-0'
 description: 'A placeholder description for your first book. Replace this with a short, compelling summary that hooks readers.'

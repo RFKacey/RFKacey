@@ -29,6 +29,8 @@ const books = defineCollection({
   schema: z.object({
     title: z.string(),
     cover: z.string(),
+    // Optional alternate image (e.g. a 3D mockup) shown only in the home page featured banner.
+    heroCover: z.string().optional(),
     publishDate: z.coerce.date(),
     description: z.string(),
     series: z.string().optional(),
