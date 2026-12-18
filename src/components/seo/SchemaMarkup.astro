@@ -28,7 +28,15 @@ interface EventItem {
 
 interface Props {
   type:
-    'website' | 'webPage' | 'blogPosting' | 'book' | 'person' | 'event' | 'collectionPage' | 'blog';
+    | 'website'
+    | 'webPage'
+    | 'blogPosting'
+    | 'book'
+    | 'person'
+    | 'contactPage'
+    | 'event'
+    | 'collectionPage'
+    | 'blog';
   data?: {
     title?: string;
     description?: string;
@@ -146,6 +154,16 @@ switch (type) {
       name: data.title,
       description: data.description,
       url: pageUrl,
+      mainEntity: { '@id': personId },
+    });
+    break;
+  case 'contactPage':
+    graph.push({
+      '@type': 'ContactPage',
+      name: data.title,
+      description: data.description,
+      url: pageUrl,
+      isPartOf: { '@id': `${siteUrl}/#website` },
       mainEntity: { '@id': personId },
     });
     break;

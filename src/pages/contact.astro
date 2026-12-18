@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SchemaMarkup from '../components/seo/SchemaMarkup.astro';
+import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
+import NewsletterSignup from '../components/sections/NewsletterSignup.astro';
+import { siteConfig, socialLinks } from '../config/navigation.ts';
+
+const title = 'Get in Touch';
+const description = `Contact ${siteConfig.author.name} for general questions, media inquiries, and rights and permissions.`;
+
+// REPLACE: your real contact info
+const contacts = [
+  {
+    text: 'For general questions, please use the form below or email',
+    email: 'hello@example.com',
+  },
+  {
+    text: 'For media inquiries, please contact [Agent/Publicist Name] at',
+    email: 'press@example.com',
+  },
+  {
+    text: 'For rights and permissions, please contact [Publisher Name] at',
+    email: 'rights@example.com',
+  },
+];
+
+const linkClasses = 'text-brand-accent underline underline-offset-4 hover:text-brand-accent-hover';
+const inputClasses =
+  'w-full rounded-lg border border-brand-border bg-brand-darker px-4 py-3 text-brand-light placeholder:text-brand-muted focus:border-brand-accent focus:outline-none';
+const labelClasses = 'mb-2 block text-sm font-semibold text-brand-light';
+---
+
+<BaseLayout title={`Contact — ${siteConfig.name}`} description={description}>
+  <SchemaMarkup
+    slot="head"
+    type="contactPage"
+    data={{ title: `Contact ${siteConfig.author.name}`, description, url: '/contact' }}
+  />
+
+  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-32 pt-40">
+    <h1 class="text-center font-heading text-5xl text-brand-accent">{title}</h1>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-6 pt-8">
+    <Breadcrumbs items={[{ label: 'Contact', href: '/contact' }]} />
+  </div>
+
+  <div class="mx-auto grid max-w-6xl gap-12 px-6 py-16 md:grid-cols-2">
+    <div>
+      <h2 class="font-heading text-3xl text-brand-accent">Contact</h2>
+
+      <!-- REPLACE: your real contact info -->
+      <div class="mt-6 space-y-6 text-lg leading-relaxed text-brand-light/90">
+        {contacts.map((contact) =>
+          // prettier-ignore
+          <p>{contact.text} <a href={`mailto:${contact.email}`} class={linkClasses}>{contact.email}</a>.</p>
+        )}
+      </div>
+
+      <h3 class="mt-10 font-heading text-xl text-brand-light">Follow Along</h3>
+      <ul class="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-lg">
+        {socialLinks.map((link) => (
+          <li>
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer me"
+              class="text-brand-light/90 underline decoration-brand-accent/50 underline-offset-4 transition-colors hover:text-brand-accent"
+            >
+              {link.label}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="font-heading text-3xl text-brand-accent">Send a Message</h2>
+
+      <!-- REPLACE: Use Formspree.io (free tier: 50 submissions/month) or similar service -->
+      <form action="#" method="post" class="mt-6 space-y-5">
+        <div>
+          <label for="contact-name" class={labelClasses}>
+            Name
+          </label>
+          <input
+            id="contact-name"
+            type="text"
+            name="name"
+            required
+            autocomplete="name"
+            class={inputClasses}
+          />
+        </div>
+        <div>
+          <label for="contact-email" class={labelClasses}>
+            Email
+          </label>
+          <input
+            id="contact-email"
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            class={inputClasses}
+          />
+        </div>
+        <div>
+          <label for="contact-subject" class={labelClasses}>
+            Subject
+          </label>
+          <input id="contact-subject" type="text" name="subject" required class={inputClasses} />
+        </div>
+        <div>
+          <label for="contact-message" class={labelClasses}>
+            Message
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="6"
+            required
+            class={inputClasses}
+          ></textarea>
+        </div>
+        <button
+          type="submit"
+          class="rounded-lg bg-brand-accent px-6 py-3 text-sm font-semibold tracking-widest text-brand-dark uppercase transition-all duration-300 hover:bg-brand-accent-hover"
+        >
+          Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <NewsletterSignup />
+</BaseLayout>
