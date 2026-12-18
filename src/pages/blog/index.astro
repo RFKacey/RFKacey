@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SchemaMarkup from '../../components/seo/SchemaMarkup.astro';
+import PostList from '../../components/blog/PostList.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import { siteConfig } from '../../config/navigation.ts';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const subtitle = 'Thoughts on writing, books, and the craft';
+const description = `${subtitle} from ${siteConfig.author.name}.`;
+---
+
+<BaseLayout title={`Blog — ${siteConfig.name}`} description={description}>
+  <SchemaMarkup
+    slot="head"
+    type="blog"
+    data={{
+      title: `${siteConfig.name} Blog`,
+      description,
+      url: '/blog',
+      items: posts.map((post) => ({
+        title: post.data.title,
+        url: `/blog/${post.id}`,
+        image: post.data.image,
+        description: post.data.description,
+        datePublished: post.data.date,
+        dateModified: post.data.updated,
+      })),
+    }}
+  />
+
+  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-32 pt-40">
+    <h1 class="text-center font-heading text-5xl text-brand-accent md:text-6xl">Blog</h1>
+    <p class="mx-auto mt-4 max-w-2xl text-center text-brand-muted">{subtitle}</p>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-6 pt-8">
+    <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }]} />
+  </div>
+
+  <div class="mx-auto max-w-7xl px-6 py-16">
+    {posts.length > 0 ? (
+      <PostList
+        posts={posts.map((post) => ({
+          title: post.data.title,
+          description: post.data.description,
+          date: post.data.date,
+          slug: post.id,
+          image: post.data.image,
+          imageAlt: post.data.imageAlt,
+          tags: post.data.tags,
+        }))}
+      />
+    ) : (
+      <p class="text-center text-brand-muted">New posts are on the way. Check back soon.</p>
+    )}
+  </div>
+</BaseLayout>

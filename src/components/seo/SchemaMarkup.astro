@@ -13,10 +13,11 @@ interface CollectionItem {
   description?: string;
   isbn?: string;
   datePublished?: Date | string;
+  dateModified?: Date | string;
 }
 
 interface Props {
-  type: 'website' | 'blogPosting' | 'book' | 'person' | 'event' | 'collectionPage';
+  type: 'website' | 'blogPosting' | 'book' | 'person' | 'event' | 'collectionPage' | 'blog';
   data?: {
     title?: string;
     description?: string;
@@ -29,7 +30,7 @@ interface Props {
     endDate?: Date | string;
     location?: string | { name: string; address?: string };
     faqs?: Faq[];
-    /** Books listed on a collectionPage, in display order. */
+    /** Books on a collectionPage or posts on a blog page, in display order. */
     items?: CollectionItem[];
   };
 }
@@ -148,6 +149,29 @@ switch (type) {
           },
         })),
       },
+    });
+    break;
+  case 'blog':
+    graph.push({
+      '@type': 'Blog',
+      name: data.title,
+      description: data.description,
+      url: pageUrl,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      author: authorRef,
+      blogPost: (data.items ?? []).map((item) => {
+        const datePublished = toIsoDate(item.datePublished);
+        return {
+          '@type': 'BlogPosting',
+          headline: item.title,
+          url: absoluteUrl(item.url),
+          image: item.image ? absoluteUrl(item.image) : undefined,
+          description: item.description,
+          datePublished,
+          dateModified: toIsoDate(item.dateModified) ?? datePublished,
+          author: authorRef,
+        };
+      }),
     });
     break;
   default:
