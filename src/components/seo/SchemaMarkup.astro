@@ -6,8 +6,17 @@ interface Faq {
   answer: string;
 }
 
+interface CollectionItem {
+  title: string;
+  url: string;
+  image?: string;
+  description?: string;
+  isbn?: string;
+  datePublished?: Date | string;
+}
+
 interface Props {
-  type: 'website' | 'blogPosting' | 'book' | 'person' | 'event';
+  type: 'website' | 'blogPosting' | 'book' | 'person' | 'event' | 'collectionPage';
   data?: {
     title?: string;
     description?: string;
@@ -20,6 +29,8 @@ interface Props {
     endDate?: Date | string;
     location?: string | { name: string; address?: string };
     faqs?: Faq[];
+    /** Books listed on a collectionPage, in display order. */
+    items?: CollectionItem[];
   };
 }
 
@@ -110,6 +121,33 @@ switch (type) {
           ? { '@type': 'Place', name: data.location }
           : data.location && { '@type': 'Place', ...data.location },
       performer: authorRef,
+    });
+    break;
+  case 'collectionPage':
+    graph.push({
+      '@type': 'CollectionPage',
+      name: data.title,
+      description: data.description,
+      url: pageUrl,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: data.items?.length ?? 0,
+        itemListElement: (data.items ?? []).map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'Book',
+            name: item.title,
+            url: absoluteUrl(item.url),
+            image: item.image ? absoluteUrl(item.image) : undefined,
+            description: item.description,
+            isbn: item.isbn,
+            datePublished: toIsoDate(item.datePublished),
+            author: authorRef,
+          },
+        })),
+      },
     });
     break;
   default:

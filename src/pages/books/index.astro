@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SchemaMarkup from '../../components/seo/SchemaMarkup.astro';
+import BookCard from '../../components/sections/BookCard.astro';
+import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
+import { siteConfig } from '../../config/navigation.ts';
+
+const books = (await getCollection('books')).sort((a, b) => a.data.order - b.data.order);
+
+const description = `All books by ${siteConfig.author.name}. ${siteConfig.tagline}`;
+---
+
+<BaseLayout title={`Books — ${siteConfig.name}`} description={description}>
+  <SchemaMarkup
+    slot="head"
+    type="collectionPage"
+    data={{
+      title: `Books by ${siteConfig.author.name}`,
+      description,
+      url: '/books',
+      items: books.map((book) => ({
+        title: book.data.title,
+        url: `/books/${book.id}`,
+        image: book.data.cover,
+        description: book.data.description,
+        isbn: book.data.isbn,
+        datePublished: book.data.publishDate,
+      })),
+    }}
+  />
+
+  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-32 pt-40">
+    <h1 class="text-center font-heading text-5xl text-brand-accent md:text-6xl">My Books</h1>
+    <p class="mx-auto mt-4 max-w-2xl text-center text-brand-muted">{siteConfig.tagline}</p>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-6 pt-8">
+    <Breadcrumbs items={[{ label: 'Books', href: '/books' }]} />
+  </div>
+
+  <div class="mx-auto max-w-7xl px-6 py-16">
+    {books.length > 0 ? (
+      <ul class="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-4">
+        {books.map((book) => (
+          <li>
+            <BookCard
+              title={book.data.title}
+              cover={book.data.cover}
+              slug={book.id}
+              isNew={book.data.isNew}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-center text-brand-muted">New books are on the way. Check back soon.</p>
+    )}
+  </div>
+</BaseLayout>

@@ -1,5 +1,5 @@
 ---
-import { navItems, siteConfig } from '../../config/navigation';
+import { externalLinkAttrs, isExternal, navItems, siteConfig } from '../../config/navigation';
 import MobileMenu from './MobileMenu.tsx';
 ---
 
@@ -10,14 +10,16 @@ import MobileMenu from './MobileMenu.tsx';
     </a>
 
     <nav aria-label="Main" class="hidden md:flex">
-      <ul class="flex items-center gap-8">
+      <ul class="flex items-center gap-5 lg:gap-8">
         {navItems.map((item) => (
           <li>
             <a
               href={item.href}
+              {...externalLinkAttrs(item.href)}
               class="text-sm tracking-widest text-brand-light/80 uppercase transition-colors hover:text-brand-accent"
             >
               {item.label}
+              {isExternal(item.href) && <span class="sr-only"> (opens in a new tab)</span>}
             </a>
           </li>
         ))}

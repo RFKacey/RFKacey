@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { externalLinkAttrs, isExternal } from '../../config/navigation';
 
 interface NavItem {
   label: string;
@@ -80,10 +81,12 @@ export default function MobileMenu({ navItems, siteName }: MobileMenuProps) {
             <li key={item.href}>
               <a
                 href={item.href}
+                {...externalLinkAttrs(item.href)}
                 onClick={() => setIsOpen(false)}
                 className="font-heading text-2xl tracking-wider text-brand-light uppercase transition-colors hover:text-brand-accent"
               >
                 {item.label}
+                {isExternal(item.href) && <span className="sr-only"> (opens in a new tab)</span>}
               </a>
             </li>
           ))}

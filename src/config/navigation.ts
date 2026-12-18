@@ -3,14 +3,21 @@ export interface NavItem {
   href: string;
 }
 
+/** Links to other sites (e.g. Spotify) open in a new tab. */
+export const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+/** Extra attributes for nav links; empty for internal links. */
+export const externalLinkAttrs = (href: string) =>
+  isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
 export const navItems: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Books', href: '/books' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Podcast', href: 'https://open.spotify.com/show/5ZaQa2BRvvlSbji2B6wsmN' },
   { label: 'Events', href: '/events' },
   { label: 'Contact', href: '/contact' },
-  // { label: 'TV/Film', href: '/tv-film' },
 ];
 
 // Placeholder values -- replace with real details before launch.

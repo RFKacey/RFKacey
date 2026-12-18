@@ -1,5 +1,5 @@
 ---
-import { navItems, siteConfig } from '../../config/navigation.ts';
+import { externalLinkAttrs, isExternal, navItems, siteConfig } from '../../config/navigation.ts';
 
 const currentYear = new Date().getFullYear();
 
@@ -30,8 +30,13 @@ const socialLinks = Object.entries(siteConfig.social).map(([key, url]) => ({
         <ul class="mt-4 space-y-2 text-sm">
           {navItems.map((item) => (
             <li>
-              <a href={item.href} class="transition-colors hover:text-brand-accent">
+              <a
+                href={item.href}
+                {...externalLinkAttrs(item.href)}
+                class="transition-colors hover:text-brand-accent"
+              >
                 {item.label}
+                {isExternal(item.href) && <span class="sr-only"> (opens in a new tab)</span>}
               </a>
             </li>
           ))}
