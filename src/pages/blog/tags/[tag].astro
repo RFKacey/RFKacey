@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SchemaMarkup from '../../../components/seo/SchemaMarkup.astro';
+import PostList from '../../../components/blog/PostList.astro';
+import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  const tags = new Set(posts.flatMap((post) => post.data.tags));
+
+  return [...tags].map((tag) => ({
+    params: { tag },
+    props: { posts: posts.filter((post) => post.data.tags.includes(tag)), tag },
+  }));
+}
+
+const { posts, tag } = Astro.props;
+
+const title = `Posts tagged "${tag}"`;
+const description = `Blog posts tagged "${tag}".`;
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaMarkup slot="head" type="webPage" data={{ title, description }} />
+
+  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-32 pt-40">
+    <h1 class="text-center font-heading text-4xl text-brand-accent">{title}</h1>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-6 pt-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Blog', href: '/blog' },
+        { label: `Tag: ${tag}`, href: `/blog/tags/${tag}` },
+      ]}
+    />
+  </div>
+
+  <div class="mx-auto max-w-7xl px-6 py-16">
+    {posts.length > 0 ? (
+      <PostList
+        posts={posts.map((post) => ({
+          title: post.data.title,
+          description: post.data.description,
+          date: post.data.date,
+          slug: post.id,
+          image: post.data.image,
+          imageAlt: post.data.imageAlt,
+          tags: post.data.tags,
+        }))}
+      />
+    ) : (
+      <p class="text-center text-brand-muted">No posts found with this tag.</p>
+    )}
+  </div>
+</BaseLayout>

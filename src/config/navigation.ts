@@ -39,3 +39,15 @@ export const siteConfig = {
     amazon: 'https://www.amazon.com/author/rfkacey',
   },
 } as const;
+
+const socialLabels: Record<keyof typeof siteConfig.social, string> = {
+  blusky: 'Bluesky',
+  substack: 'Substack',
+  amazon: 'Amazon',
+};
+
+/** Social profiles with display names, in the order listed in `siteConfig.social`. */
+export const socialLinks = Object.entries(siteConfig.social).map(([key, url]) => ({
+  label: socialLabels[key as keyof typeof siteConfig.social],
+  url,
+}));

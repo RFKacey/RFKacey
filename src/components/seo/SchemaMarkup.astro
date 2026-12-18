@@ -16,8 +16,19 @@ interface CollectionItem {
   dateModified?: Date | string;
 }
 
+interface EventItem {
+  title?: string;
+  description?: string;
+  image?: string;
+  url?: string;
+  startDate?: Date | string;
+  endDate?: Date | string;
+  location?: string | { name: string; address?: string };
+}
+
 interface Props {
-  type: 'website' | 'blogPosting' | 'book' | 'person' | 'event' | 'collectionPage' | 'blog';
+  type:
+    'website' | 'webPage' | 'blogPosting' | 'book' | 'person' | 'event' | 'collectionPage' | 'blog';
   data?: {
     title?: string;
     description?: string;
@@ -32,6 +43,8 @@ interface Props {
     faqs?: Faq[];
     /** Books on a collectionPage or posts on a blog page, in display order. */
     items?: CollectionItem[];
+    /** Extra Event nodes added to the graph on any page type (e.g. the events listing). */
+    events?: EventItem[];
   };
 }
 
@@ -60,6 +73,22 @@ const person = {
   sameAs: Object.values(siteConfig.social),
 };
 
+const toEventNode = (event: EventItem) => ({
+  '@type': 'Event',
+  name: event.title,
+  description: event.description,
+  image: event.image ? absoluteUrl(event.image) : undefined,
+  url: event.url ? absoluteUrl(event.url) : undefined,
+  startDate: toIsoDate(event.startDate),
+  endDate: toIsoDate(event.endDate),
+  // Google requires a Place address; a plain-string location doubles as both name and address.
+  location:
+    typeof event.location === 'string'
+      ? { '@type': 'Place', name: event.location, address: event.location }
+      : event.location && { '@type': 'Place', ...event.location },
+  performer: authorRef,
+});
+
 const graph: Record<string, unknown>[] = [person];
 
 switch (type) {
@@ -70,6 +99,16 @@ switch (type) {
       name: data.title ?? siteConfig.name,
       url: siteUrl,
       description: data.description ?? siteConfig.description,
+      author: authorRef,
+    });
+    break;
+  case 'webPage':
+    graph.push({
+      '@type': 'WebPage',
+      name: data.title,
+      description: data.description,
+      url: pageUrl,
+      isPartOf: { '@id': `${siteUrl}/#website` },
       author: authorRef,
     });
     break;
@@ -104,25 +143,14 @@ switch (type) {
     // The full Person node is already in the graph; link it to this page.
     graph.push({
       '@type': 'ProfilePage',
+      name: data.title,
+      description: data.description,
       url: pageUrl,
       mainEntity: { '@id': personId },
     });
     break;
   case 'event':
-    graph.push({
-      '@type': 'Event',
-      name: data.title,
-      description: data.description,
-      image,
-      url: pageUrl,
-      startDate: toIsoDate(data.startDate),
-      endDate: toIsoDate(data.endDate),
-      location:
-        typeof data.location === 'string'
-          ? { '@type': 'Place', name: data.location }
-          : data.location && { '@type': 'Place', ...data.location },
-      performer: authorRef,
-    });
+    graph.push(toEventNode({ ...data, url: data.url ?? Astro.url.pathname }));
     break;
   case 'collectionPage':
     graph.push({
@@ -176,6 +204,10 @@ switch (type) {
     break;
   default:
     throw new Error(`SchemaMarkup: unknown type "${type}"`);
+}
+
+for (const event of data.events ?? []) {
+  graph.push(toEventNode(event));
 }
 
 if (data.faqs?.length) {

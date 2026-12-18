@@ -1,18 +1,13 @@
 ---
-import { externalLinkAttrs, isExternal, navItems, siteConfig } from '../../config/navigation.ts';
+import {
+  externalLinkAttrs,
+  isExternal,
+  navItems,
+  siteConfig,
+  socialLinks,
+} from '../../config/navigation.ts';
 
 const currentYear = new Date().getFullYear();
-
-const socialLabels: Record<keyof typeof siteConfig.social, string> = {
-  blusky: 'Bluesky',
-  substack: 'Substack',
-  amazon: 'Amazon',
-};
-
-const socialLinks = Object.entries(siteConfig.social).map(([key, url]) => ({
-  label: socialLabels[key as keyof typeof siteConfig.social],
-  url,
-}));
 ---
 
 <footer class="border-t border-brand-border bg-brand-darker text-brand-muted">

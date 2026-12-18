@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SchemaMarkup from '../components/seo/SchemaMarkup.astro';
+import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
+import Card from '../components/ui/Card.astro';
+import { siteConfig } from '../config/navigation.ts';
+
+interface EventItem {
+  title: string;
+  /** YYYY-MM-DD */
+  date: string;
+  location: string;
+  description: string;
+  /** Tickets or more info. */
+  url?: string;
+  past: boolean;
+}
+
+// TODO: Consider moving events to a content collection if the list grows beyond 10
+// REPLACE: these are placeholder events.
+const events: EventItem[] = [
+  {
+    title: 'Book Launch & Signing',
+    date: '2027-02-20',
+    location: 'Your Local Bookstore, 123 Main Street, Your City, ST',
+    description:
+      'Join me to celebrate the release of my new novel with a reading, Q&A, and book signing.',
+    url: 'https://example.com/tickets',
+    past: false,
+  },
+  {
+    title: 'Mystery Writers Panel',
+    date: '2027-04-10',
+    location: 'Public Library, 456 Oak Avenue, Your City, ST',
+    description:
+      'A conversation with fellow mystery and suspense authors about crafting the perfect twist.',
+    past: false,
+  },
+  {
+    title: 'Book Club Visit',
+    date: '2026-10-05',
+    location: 'Community Center, 789 Elm Road, Your City, ST',
+    description: 'An evening discussing writing, research, and the real places behind my stories.',
+    past: true,
+  },
+];
+
+const upcoming = events.filter((e) => !e.past).sort((a, b) => a.date.localeCompare(b.date));
+const past = events.filter((e) => e.past).sort((a, b) => b.date.localeCompare(a.date));
+
+// Format in UTC so a date-only string doesn't shift to the previous day.
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+
+// Past events are hidden entirely when there are none; upcoming shows a message instead.
+const sections = [
+  {
+    id: 'upcoming',
+    heading: 'Upcoming',
+    items: upcoming,
+    emptyMessage:
+      'No upcoming events at this time. Check back soon or follow me on social media for announcements.',
+  },
+  { id: 'past', heading: 'Past', items: past, class: 'opacity-75' },
+];
+
+const title = 'Events & Appearances';
+const description = `Upcoming readings, signings, and appearances by ${siteConfig.author.name}.`;
+---
+
+<BaseLayout title={`Events — ${siteConfig.name}`} description={description}>
+  <SchemaMarkup
+    slot="head"
+    type="webPage"
+    data={{
+      title,
+      description,
+      url: '/events',
+      events: upcoming.map((event) => ({
+        title: event.title,
+        description: event.description,
+        startDate: event.date,
+        location: event.location,
+        url: event.url ?? '/events',
+      })),
+    }}
+  />
+
+  <section class="bg-gradient-to-b from-brand-darker to-brand-dark px-6 py-32 pt-40">
+    <h1 class="text-center font-heading text-5xl text-brand-accent">{title}</h1>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-6 pt-8">
+    <Breadcrumbs items={[{ label: 'Events', href: '/events' }]} />
+  </div>
+
+  <div class="mx-auto max-w-4xl space-y-16 px-6 py-16">
+    {sections.map(
+      (section) =>
+        (section.items.length > 0 || section.emptyMessage) && (
+          <section aria-labelledby={`${section.id}-heading`} class={section.class}>
+            <h2 id={`${section.id}-heading`} class="font-heading text-3xl text-brand-light">
+              {section.heading}
+            </h2>
+            {section.items.length > 0 ? (
+              <ul class="mt-6 space-y-6">
+                {section.items.map((event) => (
+                  <li>
+                    <Card>
+                      <div class="p-6">
+                        <p class="font-semibold text-brand-accent">
+                          <time datetime={event.date}>{formatDate(event.date)}</time>
+                        </p>
+                        <h3 class="mt-2 font-heading text-xl text-brand-light">{event.title}</h3>
+                        <p class="mt-1 text-brand-muted">{event.location}</p>
+                        <p class="mt-4 leading-relaxed text-brand-light/90">{event.description}</p>
+                        {event.url && (
+                          <a
+                            href={event.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="mt-4 inline-block text-brand-accent underline underline-offset-4 transition-colors hover:text-brand-accent-hover"
+                          >
+                            More Info
+                            <span class="sr-only"> about {event.title} (opens in a new tab)</span>
+                          </a>
+                        )}
+                      </div>
+                    </Card>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mt-6 text-brand-muted">{section.emptyMessage}</p>
+            )}
+          </section>
+        )
+    )}
+  </div>
+</BaseLayout>
