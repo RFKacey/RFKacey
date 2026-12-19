@@ -30,10 +30,15 @@ const seriesLabel =
 // Height subtracts the 4rem sticky header so the scroll indicator stays above the fold.
 ---
 
-<section
-  class="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-brand-darker bg-cover bg-center"
-  style={backgroundImage ? `background-image: url('${backgroundImage}')` : undefined}
->
+<section class="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-brand-darker">
+  {/* Background is on its own layer so it can be mirrored without flipping the content. */}
+  {backgroundImage && (
+    <div
+      class="absolute inset-0 -scale-x-100 bg-cover bg-center"
+      style={`background-image: url('${backgroundImage}')`}
+      aria-hidden="true"
+    ></div>
+  )}
   <div class="absolute inset-0 bg-black/60" aria-hidden="true"></div>
   <div
     class="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-brand-dark"
